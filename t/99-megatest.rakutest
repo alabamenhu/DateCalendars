@@ -1,0 +1,179 @@
+# The mega-test file looks at 10 years worth of data provided by the authors of
+# Calendrical Calculations: The Ultimate Edition (files 20{10..19}.csv).
+# As well, it uses about three dozen historical and future dates (dates{1-7}.csv)
+
+use Date::Calendars;
+use Date::Calendars::Algorithms :gregorian, :julian, :coptic, :hebrew, :islamic, :persian;
+use Test;
+
+
+for $?FILE.IO.parent.add("/data/2010.csv").lines[2..100] -> $line {
+    my @components = $line.split(/\h*\,\h*/);
+    my (
+        $rd, $day, $jd, $mjd, $unix,
+        Int() $gregorian-year, Int() $gregorian-month, Int() $gregorian-day,
+        Int() $julian-year,    Int() $julian-month,    Int() $julian-day,
+        Int() $roman-year,     Int() $roman-month,     Int() $roman-event,  Int() $roman-count,  Str() $roman-leap,
+        Int() $olmpiad-cycle,  Int() $olmpiad-year,
+        Int() $egyptian-year,  Int() $egyptian-month,  Int() $egyptian-day,
+        Int() $armenian-year,  Int() $armenian-month,  Int() $armenian-day,
+        Int() $akan-prefix,    Int() $akan-stem;
+        Int() $coptic-year,    Int() $coptic-month,    Int() $coptic-day,
+        Int() $ethiopic-year,  Int() $ethiopic-month,  Int() $ethiopic-day,
+        Int() $iso-year,       Int() $iso-week,        Int() $iso-day,
+        Int() $icelandic-year, Int() $icelandic-season,Int() $icelandic-week, Int() $icelandic-day,
+        Int() $islamic-year,   Int() $islamic-month,   Int() $islamic-day,
+        Int() $observational-islamic-year,
+        Int() $observational-islamic-month,
+        Int() $observational-islamic-day,
+        Int() $saudi-year,     Int() $saudi-month,     Int() $saudi-day,
+        Int() $hebrew-year,    Int() $hebrew-month,    Int() $hebrew-day,
+        Int() $observational-hebrew-year,
+        Int() $observational-hebrew-month,
+        Int() $observational-hebrew-day,
+        Int() $persian-year,   Int() $persian-month,   Int() $persian-day,
+        Int() $arithmetic-persian-year,
+        Int() $arithmetic-persian-month,
+        Int() $arithmetic-persian-day
+
+    ) = @components;
+    subtest {
+
+        subtest {
+        # GREGORIAN
+            my $gregorian = Date.new(
+                year  => $gregorian-year,
+                month => $gregorian-month,
+                day   => $gregorian-day,
+                calendar => 'gregorian'
+            );
+            is  $gregorian.daycount,
+                $mjd,
+                "Gregorian Date: daycount";
+            is  fixed-from-gregorian(($gregorian-year, $gregorian-month, $gregorian-day)),
+                $rd,
+                "Algorithm: fixed-from-gregorian";
+            is  gregorian-from-fixed($rd),
+                ($gregorian-year, $gregorian-month, $gregorian-day),
+                "Algorithm: gregorian-from-fixed";
+        }, "Gregorian";
+
+        # JULIAN
+        subtest {
+            my $julian = Date.new(
+                year  => $julian-year,
+                month => $julian-month,
+                day   => $julian-day,
+                calendar => 'julian'
+            );
+            is  $julian.daycount,
+                $mjd,
+                "Julian Date: daycount";
+            is  fixed-from-julian(($julian-year, $julian-month, $julian-day)),
+                $rd,
+                "Algorithm: fixed-from-julian";
+            is  julian-from-fixed($rd),
+                ($julian-year, $julian-month, $julian-day),
+                "Algorithm: julian-from-fixed";
+        }, "Julian";
+
+        # COPTIC
+        subtest {
+            my $coptic = Date.new(
+                year  => $coptic-year,
+                month => $coptic-month,
+                day   => $coptic-day,
+                calendar => 'coptic'
+            );
+            is  $coptic.daycount,
+                $mjd,
+                "Coptic Date: daycount";
+            is  fixed-from-coptic(($coptic-year, $coptic-month, $coptic-day)),
+                $rd,
+                "Algorithm: fixed-from-coptic";
+            is  coptic-from-fixed($rd),
+                ($coptic-year, $coptic-month, $coptic-day),
+                "Algorithm: coptic-from-fixed";
+        }, "Coptic";
+
+        # ETHIOPIC
+        subtest {
+            my $ethiopic = Date.new(
+                year  => $ethiopic-year,
+                month => $ethiopic-month,
+                day   => $ethiopic-day,
+                calendar => 'ethiopic'
+            );
+            is  $ethiopic.daycount,
+                $mjd,
+                "Ethiopic Date: daycount";
+            is  fixed-from-ethiopic(($ethiopic-year, $ethiopic-month, $ethiopic-day)),
+                $rd,
+                "Algorithm: fixed-from-ethiopic";
+            is  ethiopic-from-fixed($rd),
+                ($ethiopic-year, $ethiopic-month, $ethiopic-day),
+                "Algorithm: ethiopic-from-fixed";
+        }, "Ethiopic";
+
+        # HEBREW
+        subtest {
+            my $hebrew = Date.new(
+                year  => $hebrew-year,
+                month => $hebrew-month,
+                day   => $hebrew-day,
+                calendar => 'hebrew'
+            );
+            is  $hebrew.daycount,
+                $mjd,
+                "Hebrew Date: daycount";
+            is  fixed-from-hebrew(($hebrew-year, $hebrew-month, $hebrew-day)),
+                $rd,
+                "Algorithm: fixed-from-hebrew";
+            is  hebrew-from-fixed($rd),
+                ($hebrew-year, $hebrew-month, $hebrew-day),
+                "Algorithm: hebrew-from-fixed";
+        }, "Hebrew";
+
+        # ISLAMIC
+        subtest {
+            my $islamic = Date.new(
+                year  => $islamic-year,
+                month => $islamic-month,
+                day   => $islamic-day,
+                calendar => 'islamic-tabular'
+            );
+            is  $islamic.daycount,
+                $mjd,
+                "Islamic Date: daycount";
+            is  fixed-from-islamic(($islamic-year, $islamic-month, $islamic-day)),
+                $rd,
+                "Algorithm: fixed-from-islamic";
+            is  islamic-from-fixed($rd),
+                ($islamic-year, $islamic-month, $islamic-day),
+                "Algorithm: islamic-from-fixed";
+        }, "Islamic";
+
+        # PERSIAN
+        subtest {
+            my $persian = Date.new(
+                year  => $persian-year,
+                month => $persian-month,
+                day   => $persian-day,
+                calendar => 'persian'
+            );
+            is  $persian.daycount,
+                $mjd,
+                "Persian Date: daycount";
+            is  fixed-from-persian(($persian-year, $persian-month, $persian-day)),
+                $rd,
+                "Algorithm: fixed-from-persian";
+            is  persian-from-fixed($rd),
+                ($persian-year, $persian-month, $persian-day),
+                "Algorithm: persian-from-fixed";
+        }, "Persian";
+
+
+    }, "$gregorian-year/$gregorian-month/$gregorian-day";
+}
+
+done-testing();

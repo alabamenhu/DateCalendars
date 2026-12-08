@@ -1,0 +1,143 @@
+use Date::Calendars::Algorithms :hebrew;
+use Test;
+
+subtest {
+    is hebrew-epoch, -1373427
+}, "Epoch";
+
+subtest {
+    my @years = 5780 .. 5789;
+    my @leap = False, False, True, False, True, False, False, True, False, False;
+    for @years Z @leap -> ($a, $b) {
+        is hebrew-leap-year($a), $b, "Leap year check $a";
+    }
+    @years = 1111, 2222, 3333, 4444, 5555, 6666, 7777, 8888, 9999;
+    @leap = False, False, True, True, False, False, True, False, False;
+    for @years Z @leap -> ($a, $b) {
+        is hebrew-leap-year($a), $b, "Leap year check $a";
+    }
+}, "Leap Years";
+
+subtest {
+    my @years = 5783 xx 12;
+    my @months = 1..12;
+    my @molads = 1595378287/2160,   # These numbers look very weird, but align
+                 19145304877/25920, # exactly with the output of the lisp code.
+                 1914607031/2592,   # Like Raku, it uses rationals by default.
+                 6382278581/8640,
+                 2393450147/3240,
+                 19148366609/25920,
+                 3189991141/4320,
+                 19140712279/25920,
+                 1196342357/1620,
+                 425383181/576,
+                 9571504289/12960,
+                 19143774011/25920;
+    for @years Z @months Z @molads -> ($y, $m, $mo) {
+        is molad($y,$m), $mo, "Molad check - $y/$m";
+    }
+}, "Molad";
+
+subtest {
+    my @years = 1000, 1101, 1202 ... 1909;
+    my @elapsed-days = 364880,
+                        401765,
+                        438648,
+                        475531,
+                        512415,
+                        549328,
+                        586213,
+                        623096,
+                        659979,
+                        696892;
+    for @years Z @elapsed-days -> ($y, $ed) {
+        is hebrew-calendar-elapsed-days($y), $ed, "Elapsed days - $y";
+    }
+}, "Calendar elapsed days";
+
+subtest {
+    # These are all the years from 1000 .. 2000 that require a correction.
+    my @one = 1239, 1584, 1662, 1831, 1909;
+    my @two = 1022, 1042, 1093, 1120, 1171,
+              1191, 1198, 1218, 1269, 1289,
+              1296, 1340, 1367, 1418, 1438,
+              1445, 1465, 1516, 1536, 1543,
+              1614, 1685, 1692, 1712, 1763,
+              1783, 1790, 1810, 1861, 1932,
+              1939, 1959;
+    my %correction is default(0);
+    %correction{$_} = 1 for @one;
+    %correction{$_} = 2 for @two;
+
+    # Check for all one and two year corrections, plus a random assortment of others.
+    for (@one (|) @two (|) (1000..2000).roll(25)).keys.sort -> $year {
+        is hebrew-year-length-correction($year), %correction{$year}, "Year correction - $year";
+    }
+}, "Year Length Correction";
+
+subtest {
+    my @years = 293, 586 ... 5860; # multiples of 293
+    my @new-year = -1266791, -1159773, -1052754, -945734, -838715,
+                    -731697,  -624679,  -517660, -410640, -303621,
+                    -196603,   -89584,    17434,  124424,  231443,
+                     338463,   445481,   552500,  659518,  766537;
+
+    for @years Z @new-year -> ($year, $new-year) {
+        is hebrew-new-year($year), $new-year, "New year - $year";
+    }
+}, "New Year";
+
+subtest {
+    my @years = 307, 614, 921, 1228, 1535, 1842, 2149, 2456, 2763, 3070, 3377, 3684, 3991, 4298, 4605, 4912, 5219, 5526, 5833, 6140;
+    my @days = 385, 383, 354, 354, 355, 353, 355, 354, 383, 385, 385, 383, 355, 355, 354, 354, 355, 353, 384, 385;
+    for @years Z @days -> ($year, $days) {
+        is days-in-hebrew-year($year), $days, "Days in year - $year";
+    }
+}, "Days in Year";
+
+subtest {
+    my @years =  151,  302,  453,  604,  755,  906, 1057, 1208,
+                1359, 1510, 1661, 1812, 1963, 2114, 2265, 2416,
+                2567, 2718, 2869, 3020, 3171, 3322, 3473, 3624,
+                3775, 3926, 4077, 4228, 4379, 4530, 4681, 4832,
+                4983, 5134, 5285, 5436, 5587, 5738, 5889, 6040,
+                6191, 6342, 6493, 6644, 6795, 6946, 7097, 7248;
+    my @months = flat (1..12) xx 4;
+    my @days = 30, 29, 30, 29, 30, 29, 30, 29,
+               29, 29, 30, 29, 30, 29, 30, 29,
+               30, 29, 30, 30, 29, 29, 30, 30,
+               30, 29, 30, 29, 30, 29, 30, 29,
+               30, 29, 30, 29, 30, 29, 30, 29,
+               30, 29, 30, 30, 30, 29, 30, 29;
+    for @years Z @months Z @days -> ($y, $m, $d) {
+        is last-day-of-hebrew-month($y,$m), $d, "Month length - $y/$m";
+    }
+}
+
+
+#`<<<
+subtest {
+    my @hebrew-dates = $?FILE.IO.parent.add("/data/hebrew/fixed-to-hebrew.data").lines.skip(1).map(*.split(' ')>>.Int);
+    for 1..5000 -> $fixed {
+        my $date = hebrew-from-fixed($fixed);
+        if $date eqv @hebrew-dates[$fixed - 1] {
+            say "$fixed={@hebrew-dates[$fixed-1]} OK"
+        }else{
+            say "$fixed={@hebrew-dates[$fixed-1]} (got {$date}) "
+        }
+    }
+}, "Fixed to date test";
+
+subtest {
+    my @length = $?FILE.IO.parent.add("/data/hebrew/last-day-of-hebrew-month.data").lines.skip(1)>>.Int;
+    for ((3000 .. 3500) X (1..12)) Z ^Inf -> (($year,$month),$day) {
+        my $date = last-day-of-hebrew-month($year,$month);
+        if $date eqv @length[$day] {
+            say "$year/$month={@length[$day]} OK"
+        }else{
+            say "$year/$month={@length[$day]} got {$date}"
+        }
+    }
+}, "Mega last day of month test";
+>>>
+done-testing;
