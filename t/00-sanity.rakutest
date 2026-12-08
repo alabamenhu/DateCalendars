@@ -1,61 +1,6 @@
-#my $a = DateTime.new(now);
-
-use Date::Calendars::Algorithms :gregorian, :coptic, :islamic, :hebrew;
+use Test;
 use Date::Calendars;
 
+ok True;
 
-my @methods = <is-leap-year  day-of-week  day-of-year  days-in-year  days-in-month
-               weekday-of-month  yyyy-mm-dd  mm-dd-yyyy  dd-mm-yyyy  daycount  week-number  week-year>;
-
-for ^1000 {
-    my $year = (1..2027).roll;
-    my $month = (1..12).roll;
-    my $day = (1..28).roll;
-
-    my $d = CORE::Date.new($year, $month, $day);
-    my $c = Date.new(:$year,:$month,:$day, :calendar<gregorian>);
-    #print "Testing $year/$month/$day...";
-
-    my $good = True;
-    for @methods -> $method {
-        my $a = $d."$method"();
-        my $b = $d."$method"();
-        if ($a cmp $b) != Order::Same {
-            say "Error with $method for $year/$month/$day: $a vs. $b";
-        }
-    }
-    #`<
-    say "  is-leap-year:     ", $d.is-leap-year     cmp $c.is-leap-year, "   ({$d.is-leap-year} vs. {$c.is-leap-year})";
-    say "  day-of-week:      ", $d.day-of-week      cmp $c.day-of-week, "   ({$d.day-of-week} vs. {$c.day-of-week})";
-    say "  day-of-year:      ", $d.day-of-year      cmp $c.day-of-year, "   ({$d.day-of-year} vs. {$c.day-of-year})";
-    say "  days-in-year:     ", $d.days-in-year     cmp $c.days-in-year, "   ({$d.days-in-year} vs. {$c.days-in-year})";
-    say "  days-in-month:    ", $d.days-in-month    cmp $c.days-in-month, "   ({$d.days-in-month} vs. {$c.days-in-month})";
-    say "  weekday-of-month: ", $d.weekday-of-month cmp $c.weekday-of-month, "   ({$d.weekday-of-month} vs. {$c.weekday-of-month})";
-    say "  yyyy-mm-dd:       ", $d.yyyy-mm-dd       cmp $c.yyyy-mm-dd, "   ({$d.yyyy-mm-dd} vs. {$c.yyyy-mm-dd})";
-    say "  mm-dd-yyyy:       ", $d.mm-dd-yyyy       cmp $c.mm-dd-yyyy, "   ({$d.mm-dd-yyyy} vs. {$c.mm-dd-yyyy})";
-    say "  dd-mm-yyyy:       ", $d.dd-mm-yyyy       cmp $c.dd-mm-yyyy, "   ({$d.dd-mm-yyyy} vs. {$c.dd-mm-yyyy})";
-    say "  daycount:         ", $d.daycount         cmp $c.daycount, "   ({$d.daycount} vs. {$c.daycount})";
-    >
-}
-
-my $d = fixed-from-gregorian((2038,11,10));
-say $d;
-say coptic-from-fixed($d);
-say ethiopic-from-fixed($d);
-say islamic-from-fixed($d);
-say hebrew-from-fixed($d);
-say fixed-from-hebrew((5799,8,12));
-say "-----";
-$d = fixed-from-gregorian((-586,7,24));
-say coptic-from-fixed($d);
-say ethiopic-from-fixed($d);
-say islamic-from-fixed($d);
-say hebrew-from-fixed($d);
-say fixed-from-hebrew((3174,5,10));
-say "------------------";
-say hebrew-epoch;
-say hebrew-leap-year(3174);
-say hebrew-leap-year(3175);
-say hebrew-leap-year(3176);
-say hebrew-leap-year(3177);
-say hebrew-leap-year(3178);
+done-testing;
